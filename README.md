@@ -107,3 +107,43 @@ make stop
 - **Connection Problems**: Use `make test` to verify the proxy is working
 - **Configuration Issues**: Use `make claude-status` to check your settings
 - **Reset Everything**: Use `make claude-disable` then `make claude-enable` to reconfigure
+
+### Windows Long Path Support
+
+If you see an error like:
+
+> This error might have occurred since this system does not have Windows Long Path support enabled.
+
+Windows limits file paths to 260 characters by default. Python packages (especially inside a `venv`) can exceed this limit. To fix it, enable **Long Path support** on Windows:
+
+#### Option A – Automatic (recommended)
+Run the following command **in an elevated (Administrator) PowerShell**:
+```powershell
+make enable-long-paths
+```
+This runs the registry tweak and Group Policy update automatically.
+
+#### Option B – Manual steps
+
+**Via Registry Editor:**
+1. Open `regedit.exe`
+2. Navigate to `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FileSystem`
+3. Set `LongPathsEnabled` to `1`
+
+**Via PowerShell (Administrator):**
+```powershell
+Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" `
+    -Name "LongPathsEnabled" -Value 1 -Type DWord
+```
+
+**Via Group Policy Editor (`gpedit.msc`):**
+1. Open `gpedit.msc`
+2. Navigate to **Computer Configuration → Administrative Templates → System → Filesystem**
+3. Enable **"Enable Win32 long paths"**
+
+> **Note:** A reboot (or at minimum a new terminal session) is required for the change to take effect.
+
+**References:**
+- [Microsoft Docs – Maximum Path Length Limitation](https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation)
+- [Python on Windows – Long Paths](https://docs.python.org/3/using/windows.html#removing-the-max-path-limitation)
+
